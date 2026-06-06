@@ -3,6 +3,7 @@ export type BankDetails = {
   accountNumber: string;
   ifsc: string;
   bankName: string;
+  accountType: string;
   branch: string;
 };
 

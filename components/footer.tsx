@@ -71,7 +71,7 @@ export function Footer() {
             <h4 className="font-bold text-lg mb-4">Follow Us</h4>
             <div className="flex gap-4">
               <a
-                href="#"
+                href="https://www.facebook.com/share/1XM2QMncGA/"
                 className="w-10 h-10 rounded-full bg-[#3eb249] text-white flex items-center justify-center hover:scale-110 transition-transform"
               >
                 <Facebook className="w-5 h-5" />

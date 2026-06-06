@@ -2,15 +2,16 @@ import { BankDetails, QrData } from "../types/bank";
 
 export const bankDetails: BankDetails = {
   accountName: "Kalyan Dhara Trust",
-  accountNumber: "1234567890123456",
-  ifsc: "SBIN0001234",
-  bankName: "State Bank of India",
-  branch: "Main Branch, Ranikhet",
+  accountNumber: "32430210001288",
+  ifsc: "UCBA0003243",
+  bankName: "UCO Bank",
+  accountType: "Current",
+  branch: "Ranikhet, Uttarakhand - 263645",
 };
 
 
 export const qrData: QrData = {
-   UPI_ID: "6397104144@hdfc",
-   HOLDER_NAME: "Kalayan Dhara Trust",
-   BANK_NAME: "HDFC Bank",
-} 
+   UPI_ID: "7302016664@ucobank",
+   HOLDER_NAME: "Kalyan Dhara Trust",
+   BANK_NAME: "UCO Bank",
+}

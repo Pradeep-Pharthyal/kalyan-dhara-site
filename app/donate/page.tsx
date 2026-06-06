@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
-import { bankDetails } from "../constants/bankDetails";
+import { bankDetails, qrData } from "../constants/bankDetails";
 import Hero from "@/components/common/Hero";
 import { donateHeroDetails } from "../constants/heroDetails";
 import { DonationFormData } from "../types/donation";
@@ -13,9 +13,12 @@ import Image from "next/image";
 import GpayQrModal from "@/components/donations/GPayQrModal";
 import TaxBenefitNotice from "@/components/common/TaxBenefitNotice";
 
+// Flip to `true` when Razorpay is ready to go live
+const SHOW_RAZORPAY: boolean = false;
+
 export default function DonatePage() {
   const [selectedTab, setSelectedTab] = useState<"razorpay" | "gpay">(
-    "razorpay"
+    SHOW_RAZORPAY ? "razorpay" : "gpay"
   );
   const [copied, setCopied] = useState<string | null>(null);
   const [selectedAmount, setSelectedAmount] = useState<number>(0);
@@ -42,14 +45,11 @@ export default function DonatePage() {
   const handleSelectAmount = (amount: number) => {
     setSelectedAmount((prev) => {
       if (prev === amount) {
-        // deselect preset
         setIsPresetSelected(false);
         return 0;
-      } else {
-        // select preset
-        setIsPresetSelected(true);
-        return amount;
       }
+      setIsPresetSelected(true);
+      return amount;
     });
   };
 
@@ -65,28 +65,26 @@ export default function DonatePage() {
   };
 
   const handleRazorpaySubmit = async () => {
-    // if (!selectedAmount) {
-    //   alert("Please select donation amount");
-    //   return;
-    // }
-    // await sendDonationMail(formData, "razorpay", selectedAmount)
-    // console.log('email sended')
-    // const loaded = await loadRazorpay();
-    // if (!loaded) {
-    //   alert("Razorpay SDK failed to load");
-    //   return;
-    // }
-    // await openRazorpayCheckout({
-    //   amount: selectedAmount,
-    //   name: formData.fullName,
-    //   email: formData.email,
-    //   phone: formData.phone,
-    // });
+    if (!selectedAmount) {
+      alert("Please select donation amount");
+      return;
+    }
+    const loaded = await loadRazorpay();
+    if (!loaded) {
+      alert("Razorpay SDK failed to load");
+      return;
+    }
+    openRazorpayCheckout({
+      amount: selectedAmount,
+      name: formData.fullName,
+      email: formData.email,
+      phone: formData.phone,
+    });
   };
 
   const handleGpaySubmit = async () => {
     setShowGpayQR(true);
-    const res = await paymentByGPay(formData, "gpay");
+    await paymentByGPay(formData, "gpay");
   };
 
   return (
@@ -96,39 +94,40 @@ export default function DonatePage() {
         <Hero data={donateHeroDetails} />
 
         {/* Tax Benefit Notice */}
-        
         <TaxBenefitNotice className="mb-8 rounded-lg" />
 
         {/* Donation Methods */}
         <section className="py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8">
-              {/* Tabs */}
-              <div className="flex gap-4 mb-12 border-b">
-                <button
-                  onClick={() => setSelectedTab("razorpay")}
-                  className={`px-6 py-3 font-semibold border-b-2 transition-colors cursor-pointer ${
-                    selectedTab === "razorpay"
-                      ? "border-[#3eb249] text-[#3eb249]"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Razorpay Donation
-                </button>
-                <button
-                  onClick={() => setSelectedTab("gpay")}
-                  className={`px-6 py-3 font-semibold border-b-2 transition-colors cursor-pointer ${
-                    selectedTab === "gpay"
-                      ? "border-[#3eb249] text-[#3eb249]"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  G-Pay Donation
-                </button>
-              </div>
+              {/* Tabs — only when both options are available */}
+              {SHOW_RAZORPAY && (
+                <div className="flex gap-4 mb-12 border-b">
+                  <button
+                    onClick={() => setSelectedTab("razorpay")}
+                    className={`px-6 py-3 font-semibold border-b-2 transition-colors cursor-pointer ${
+                      selectedTab === "razorpay"
+                        ? "border-[#3eb249] text-[#3eb249]"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Razorpay Donation
+                  </button>
+                  <button
+                    onClick={() => setSelectedTab("gpay")}
+                    className={`px-6 py-3 font-semibold border-b-2 transition-colors cursor-pointer ${
+                      selectedTab === "gpay"
+                        ? "border-[#3eb249] text-[#3eb249]"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    G-Pay Donation
+                  </button>
+                </div>
+              )}
 
               {/* Razorpay Form */}
-              {selectedTab === "razorpay" && (
+              {SHOW_RAZORPAY && selectedTab === "razorpay" && (
                 <div className="bg-card p-8 rounded-lg shadow-md mb-12">
                   <h2 className="text-2xl font-bold mb-6">
                     Donate via Razorpay
@@ -197,8 +196,8 @@ export default function DonatePage() {
                 </div>
               )}
 
-              {/* G-Pay Form */}
-              {selectedTab === "gpay" && (
+              {/* G-Pay Form — always shown when Razorpay hidden, or on G-Pay tab */}
+              {(!SHOW_RAZORPAY || selectedTab === "gpay") && (
                 <div className="bg-card p-8 rounded-lg shadow-md mb-12">
                   <h2 className="text-2xl font-bold mb-6">Donate via G-Pay</h2>
                   <form className="space-y-8">
@@ -218,7 +217,7 @@ export default function DonatePage() {
               )}
             </div>
 
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-4 space-y-8">
               {/* Bank Details */}
               <div className="bg-card p-8 rounded-lg shadow-md">
                 <h2 className="text-2xl font-bold mb-6">
@@ -248,6 +247,40 @@ export default function DonatePage() {
                       </button>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* UPI QR */}
+              <div className="bg-card p-8 rounded-lg shadow-md text-center">
+                <h2 className="text-2xl font-bold mb-2">Scan & Pay via UPI</h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Use any UPI app to scan and donate instantly
+                </p>
+                <div className="flex justify-center">
+                  <Image
+                    src="/qr/upi-qr.png"
+                    alt="UPI QR for Kalyan Dhara Trust - UCO Bank"
+                    width={280}
+                    height={280}
+                    className="rounded-lg"
+                  />
+                </div>
+                <div className="mt-6 flex items-center justify-between p-4 bg-background rounded-lg">
+                  <div className="text-left">
+                    <p className="text-sm text-muted-foreground">UPI ID</p>
+                    <p className="font-semibold break-all">{qrData.UPI_ID}</p>
+                  </div>
+                  <button
+                    onClick={() => copyToClipboard(qrData.UPI_ID, "upiId")}
+                    className="p-2 hover:bg-muted rounded-lg transition-colors shrink-0"
+                    aria-label="Copy UPI ID"
+                  >
+                    {copied === "upiId" ? (
+                      <Check className="w-5 h-5 text-[#3eb249]" />
+                    ) : (
+                      <Copy className="w-5 h-5 text-muted-foreground" />
+                    )}
+                  </button>
                 </div>
               </div>
             </div>

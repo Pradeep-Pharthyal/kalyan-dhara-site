@@ -29,50 +29,49 @@ export function Header() {
     <header className="fixed top-0 w-full z-50">
       {/* Top Slogan Bar */}
       <div
-  className={`bg-linear-to-r from-[#3eb249] via-[#293070] to-[#3eb249] text-white py-2 transition-all duration-300 transform origin-top ${
-    showSlogan
-      ? "opacity-100 visible"
-      : "opacity-0 invisible -translate-y-full"
-  }`}
->
-  <div className="max-w-7xl mx-auto px-4">
-    {/* Mobile Layout */}
-    <div className="flex flex-col items-center gap-1 md:hidden">
-      <p className="text-sm font-semibold tracking-wide text-center">
-        Kalyan Dhara Trust – Care, Protect, Serve
-      </p>
-      <span className="bg-white/15 backdrop-blur-sm border border-white/30 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
-        PAN:
-        <span className="text-yellow-300 ml-1">AAGTK3801P</span>
-      </span>
-    </div>
+        className={`bg-linear-to-r from-[#3eb249] via-[#293070] to-[#3eb249] text-white py-1 lg:py-2 transition-all duration-300 transform origin-top ${
+          showSlogan
+            ? "opacity-100 visible"
+            : "opacity-0 invisible -translate-y-full"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4">
+          {/* Mobile Layout */}
+          <div className="flex flex-col items-center gap-1 md:hidden">
+            <p className="text-xs font-semibold tracking-wide text-center">
+              Kalyan Dhara Trust – Care, Protect, Serve
+            </p>
+            <span className="bg-white/15 backdrop-blur-sm border border-white/30 px-3 py-0 rounded-full text-xs font-bold tracking-wider">
+              PAN:
+              <span className="text-yellow-300 ml-1 text-xs">AAGTK3801P</span>
+            </span>
+          </div>
 
-    {/* Desktop Layout */}
-    <div className="hidden md:flex items-center">
-      {/* Left Spacer */}
-      <div className="flex-1" />
+          {/* Desktop Layout */}
+          <div className="hidden md:flex items-center">
+            {/* Left Spacer */}
+            <div className="flex-1" />
 
-      {/* Center Slogan */}
-      <p className="text-sm font-semibold tracking-wide text-center flex-none">
-        Kalyan Dhara Trust – Care, Protect, Serve
-      </p>
+            {/* Center Slogan */}
+            <p className="text-sm font-semibold tracking-wide text-center flex-none">
+              Kalyan Dhara Trust – Care, Protect, Serve
+            </p>
 
-      {/* Right PAN */}
-      <div className="flex-1 flex justify-end">
-        <span className="bg-white/15 backdrop-blur-sm border border-white/30 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
-          PAN:
-          <span className="text-yellow-300 ml-1">AAGTK3801P</span>
-        </span>
+            {/* Right PAN */}
+            <div className="flex-1 flex justify-end">
+              <span className="bg-white/15 backdrop-blur-sm border border-white/30 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
+                PAN:
+                <span className="text-yellow-300 ml-1">AAGTK3801P</span>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-</div>
-
 
       {/* Main Navbar */}
       <nav
-        className={`bg-background border-b transition-smooth ${
-          isScrolled ? "shadow-lg -translate-y-9" : "shadow-none"
+        className={`bg-background border-b  transition-opacity duration-300 ease-in-out  ${
+          isScrolled ? "shadow-lg -translate-y-11" : "shadow-none translate-y-0"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
@@ -340,10 +339,9 @@ function DesktopDropdown({
   href,
 }: {
   label: string;
-  submenu: { label: string; href: string }[];
+  submenu: { label: string; href: string; status?: string }[];
   href: string;
 }) {
-  console.log("this is submenu", submenu);
   return (
     <div className="relative group">
       <Link
